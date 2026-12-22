@@ -1,0 +1,26 @@
+node_modules/
+extension/bridge-config.json
+*.log
+# Configuration et secrets (le bridge écrit sa config hors du dépôt)
+config.json
+cfg.json
+bridge/config*.json
+*.local.json
+.env
+.env.*
+*token*
+*.pem
+*.key
+*.pid
+# Captures, résultats de tests en direct, journaux
+screenshots/
+captures/
+shots/
+*.jpg
+*.jpeg
+results*.json
+test-browser/out/
+logs/
+coverage/
+.DS_Store
+Thumbs.db

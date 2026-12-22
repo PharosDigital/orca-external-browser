@@ -1,0 +1,13 @@
+{
+  "name": "orca-external-browser-bridge",
+  "version": "1.0.0",
+  "description": "Pont local (MCP Streamable HTTP <-> extension) pour Orca External Browser",
+  "private": true,
+  "license": "UNLICENSED",
+  "main": "src/main.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/main.js",
+    "test": "node --test test/"
+  }
+}

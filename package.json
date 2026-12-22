@@ -1,0 +1,10 @@
+{
+  "name": "orca-external-browser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Orca External Browser : extension + serveur MCP local pour piloter Chrome ou Opera en arrière-plan",
+  "scripts": {
+    "test": "node --test bridge/test/",
+    "check": "node scripts/check.js"
+  }
+}

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orca External Browser</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon-48.png" alt="" width="32" height="32">
+    <div>
+      <h1>Orca External Browser</h1>
+      <div id="status" class="status"><span class="dot"></span><span id="statusText">…</span></div>
+    </div>
+  </header>
+
+  <p id="error" class="error" hidden></p>
+  <p id="cdp" class="error" hidden>Le débogage a été annulé depuis la barre du navigateur : Orca External Browser est en pause.
+    <button id="resumeCdp" class="primary">Réautoriser Orca External Browser</button></p>
+
+  <section class="actions">
+    <button id="toggle" class="danger">Stop / Déconnecter</button>
+    <button id="reconnect" class="ghost" hidden>Reconnecter</button>
+  </section>
+
+  <section>
+    <h2>Onglets pilotés</h2>
+    <ul id="tabs" class="tabs"></ul>
+    <p class="hint">Orca External Browser n'agit que dans le groupe d'onglets violet « Orca External Browser ». Glissez un onglet dans ce groupe pour le lui confier, sortez-le pour le reprendre.</p>
+  </section>
+
+  <section>
+    <h2>Sites en pause</h2>
+    <div class="row">
+      <button id="pauseCurrent" class="ghost">Mettre ce site en pause</button>
+    </div>
+    <form id="siteForm" class="row">
+      <input id="siteInput" placeholder="ex. mail.google.com" autocomplete="off">
+      <button type="submit" class="ghost">Ajouter</button>
+    </form>
+    <ul id="sites" class="sites"></ul>
+  </section>
+
+  <section>
+    <label class="check"><input type="checkbox" id="animations"> Curseur et animations dans la page</label>
+    <label class="row" for="browserKind">Navigateur :
+      <select id="browserKind" title="Identité annoncée au bridge (détection automatique par défaut)"></select>
+    </label>
+  </section>
+
+  <section class="log-section">
+    <div class="row between"><h2>Journal</h2><button id="clearLog" class="link">Effacer</button></div>
+    <ol id="log" class="log"></ol>
+    <h2 class="sub">Erreurs récentes</h2>
+    <ol id="errLog" class="log"></ol>
+  </section>
+
+  <script src="panel.js"></script>
+</body>
+</html>
