@@ -11,6 +11,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const cfgLib = require('../src/config');
+const { connectHelp } = require('./connect-help');
 
 function arg(argv, name) {
   const i = argv.indexOf(name);
@@ -91,8 +92,7 @@ function main(argv = process.argv) {
   console.log(`\nMCP : ${cfg.hosts.map((h) => `http://${h}:${cfg.mcpPort}/mcp`).join('  ')}`);
   const envPrefix = cfgFile === cfgLib.configPath() ? '' : `OEB_CONFIG="${cfgFile}" `;
   console.log(`Lancer : ${envPrefix}node "${path.join(installDir, 'src', 'main.js')}"`);
-  console.log('\nRelier Claude Code (et les agents Claude Code lancés par Orca) — commande à copier une fois :');
-  console.log(`  claude mcp add --scope user --transport http orca-external-browser http://127.0.0.1:${cfg.mcpPort}/mcp --header "Authorization: Bearer ${cfg.mcpToken}"`);
+  for (const line of connectHelp({ port: cfg.mcpPort, token: cfg.mcpToken })) console.log(line);
 }
 
 if (require.main === module) {

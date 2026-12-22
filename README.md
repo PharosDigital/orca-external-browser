@@ -17,34 +17,39 @@ En détail :
 ## Comment ça marche
 
 ```
- Votre agent (Claude Code, Orca…)
+ Votre agent (Orca, Claude Code…)
         │  http://127.0.0.1:47811/mcp  + clé secrète « MCP »
         ▼
- Serveur local Orca External Browser (Node.js, sur votre ordinateur)
+ Serveur local Orca External Browser (petit programme Node.js, sur VOTRE ordinateur)
         │  ws://127.0.0.1:47812  + clé secrète « extension »
         ▼
  Chrome / Opera ── extension « Orca External Browser »
         └── n'agit QUE dans le groupe d'onglets « Orca External Browser »
 ```
 
-Tout reste sur votre ordinateur.
+**Le « serveur local », c'est juste un petit programme qui tourne sur votre propre PC**, à côté de votre navigateur. Il n'y a **aucun serveur à louer**, aucun compte à créer, rien sur Internet : `install.cmd` l'installe et le lance pour vous, puis Windows le relance tout seul à chaque ouverture de session. Votre agent (dans Orca, sur le même PC) lui parle à l'adresse `127.0.0.1`, qui veut dire « cet ordinateur-ci ».
 
 ## Installation
 
-Il faut d'abord **Node.js** (version 20 ou plus récente) : téléchargez la version « LTS » sur [nodejs.org](https://nodejs.org) et installez-la normalement.
+Il faut d'abord **Node.js** (version 20 ou plus récente), le moteur qui fait tourner le petit programme : téléchargez la version « LTS » sur [nodejs.org](https://nodejs.org) et installez-la normalement (bouton « Suivant » jusqu'au bout).
 
-Puis récupérez ce dossier sur votre ordinateur (bouton vert **Code → Download ZIP** sur GitHub, puis décompressez-le ; ou `git clone`).
+Puis récupérez ce dossier : sur GitHub, bouton vert **Code → Download ZIP**. **Décompressez le ZIP** (Windows : clic droit sur le fichier → **Extraire tout…**). Ne lancez pas les scripts directement depuis le ZIP.
 
-### Windows
+### Windows (avec Orca sur le même PC)
 
-1. Dans le dossier décompressé, double-cliquez sur **`install.cmd`** (pas besoin d'être administrateur).
+1. **Installer** : dans le dossier extrait, double-cliquez sur **`install.cmd`** (pas besoin d'être administrateur).
+   - Si Windows affiche « Windows a protégé votre ordinateur » : cliquez sur **Informations complémentaires**, puis **Exécuter quand même**.
+   - Une fenêtre noire s'ouvre et **reste ouverte** à la fin (« Appuyez sur une touche pour continuer… ») : prenez le temps de lire et de copier ce qui est affiché avant de la fermer.
+   - Si Node.js n'est pas installé, ou si quelque chose échoue, la fenêtre le dit et reste ouverte aussi.
+
    Le script :
-   - installe le serveur dans `%LOCALAPPDATA%\orca-external-browser` ;
+   - installe le petit programme dans `%LOCALAPPDATA%\orca-external-browser` ;
    - crée vos clés secrètes dans `%APPDATA%\orca-external-browser\config.json` (lisible par votre compte seulement) ;
    - prépare l'extension dans `%USERPROFILE%\orca-external-browser\extension` ;
-   - lance le serveur, et le relance automatiquement à chaque ouverture de session ;
-   - affiche à la fin **une commande `claude mcp add …`** à copier (voir plus bas).
-2. Laissez la fenêtre ouverte le temps de copier la commande affichée.
+   - le démarre tout de suite, et le fait redémarrer automatiquement à chaque ouverture de session Windows ;
+   - affiche à la fin **les informations à coller dans Orca** (voir « Relier Orca » plus bas).
+2. **Ajouter l'extension** au navigateur (voir ci-dessous).
+3. **Relier Orca** (voir plus bas).
 
 ### macOS / Linux
 
@@ -52,7 +57,7 @@ Puis récupérez ce dossier sur votre ordinateur (bouton vert **Code → Downloa
    ```sh
    sh install.sh
    ```
-   Le script installe le serveur dans `~/.local/share/orca-external-browser`, crée vos clés secrètes dans `~/.config/orca-external-browser/config.json` (lisible par vous seul) et affiche la commande `claude mcp add …` à copier.
+   Le script installe le petit programme dans `~/.local/share/orca-external-browser`, crée vos clés secrètes dans `~/.config/orca-external-browser/config.json` (lisible par vous seul) et affiche les informations pour relier Orca ou Claude Code.
 2. Lancez le serveur (à refaire après chaque redémarrage de l'ordinateur, et laissez la fenêtre ouverte) :
    ```sh
    sh start.sh
@@ -72,23 +77,35 @@ L'icône de l'extension affiche **ON** quand elle est reliée au serveur. Clique
 
 > Important : chargez le dossier **installé** (ci-dessus), pas le dossier téléchargé : c'est lui qui contient vos clés.
 
-### Relier votre agent (Claude Code / Orca)
+### Relier Orca (ou Claude Code) à l'extension
 
-À la fin de l'installation, une commande de ce type s'affiche, avec **votre** clé à la place de `<clé>` :
+À la fin de l'installation, la fenêtre affiche un bloc **« Relier votre agent »** avec **votre** clé secrète (une longue suite de lettres et de chiffres, notée `<clé>` ci-dessous). Une seule des deux méthodes suffit.
+
+**A) Dans Orca (recommandé)** : ouvrez les **Réglages d'Orca (Settings)** → section **MCP servers** → **Add a server**, puis remplissez :
+
+| Champ | À saisir |
+|---|---|
+| Nom (Name) | `orca-external-browser` |
+| Adresse (URL) | `http://127.0.0.1:47811/mcp` |
+| En-tête (Headers) | nom : `Authorization` — valeur : `Bearer <clé>` (le mot `Bearer`, une espace, puis votre clé) |
+
+Enregistrez. Le serveur est alors proposé à vos agents dans Orca ; ouvrez une **nouvelle** session d'agent pour qu'il en dispose (les sessions déjà ouvertes ne le voient pas). Les libellés exacts peuvent varier un peu selon la version d'Orca.
+
+**B) Avec Claude Code** (dans un terminal d'Orca ou de Windows) : collez la commande affichée, du type :
 
 ```sh
 claude mcp add --scope user --transport http orca-external-browser http://127.0.0.1:47811/mcp --header "Authorization: Bearer <clé>"
 ```
 
-Copiez-la et lancez-la **une fois** dans un terminal. Claude Code (y compris les agents Claude Code ouverts depuis Orca) dispose alors des outils `browser_…`. Vérifiez avec `claude mcp list`.
+Elle s'applique à toutes vos sessions Claude Code, y compris celles lancées depuis Orca. Vérifiez avec `claude mcp list`. (Orca peut aussi repérer ce serveur dans la configuration de Claude Code et proposer de le « déplacer vers Orca » pour l'offrir à tous vos agents.)
 
-Ne partagez jamais cette clé. Si vous l'avez perdue, elle est dans `config.json` (clé `mcpToken`, voir les chemins ci-dessus).
+Ne partagez jamais cette clé. Si vous avez fermé la fenêtre trop vite, la clé est dans `%APPDATA%\orca-external-browser\config.json` (ligne `mcpToken`) ; vous pouvez aussi relancer `install.cmd`, qui garde la même clé et la réaffiche.
 
 Pour un autre client MCP : URL `http://127.0.0.1:47811/mcp`, transport *Streamable HTTP*, en-tête `Authorization: Bearer <mcpToken>`.
 
 ### Essayer
 
-Demandez à votre agent : « Ouvre https://example.com dans le navigateur et dis-moi ce qui est écrit. » Un onglet apparaît dans le groupe « Orca External Browser », sans passer au premier plan.
+Dans une nouvelle session d'agent, demandez : « Ouvre https://example.com dans le navigateur et dis-moi ce qui est écrit. » Un onglet apparaît dans le groupe « Orca External Browser », sans passer au premier plan.
 
 ## Mise à jour
 
@@ -97,10 +114,10 @@ Téléchargez la nouvelle version, relancez `install.cmd` (Windows) ou `sh insta
 ## Arrêter / désinstaller
 
 - **Pause immédiate** : bouton **Stop / Déconnecter** du panneau de l'extension (« Réactiver » pour reprendre).
-- **Changer les clés** : `install.cmd --rotate-tokens` (ou `sh install.sh --rotate-tokens`), puis « Reconnecter » dans le panneau, et refaire la commande `claude mcp add` (après `claude mcp remove orca-external-browser`).
+- **Changer les clés** : `install.cmd --rotate-tokens` (ou `sh install.sh --rotate-tokens`), puis « Reconnecter » dans le panneau de l'extension, et remplacer la clé dans Orca (Réglages → MCP servers) ou refaire la commande `claude mcp add` (après `claude mcp remove orca-external-browser`).
 - **Désinstaller sous Windows** : double-cliquez sur `uninstall.cmd` (ajoutez `--purge` pour supprimer aussi les clés), puis retirez l'extension dans `chrome://extensions`.
 - **Désinstaller sous macOS / Linux** : arrêtez `start.sh` (Ctrl+C), supprimez `~/.local/share/orca-external-browser` et `~/.config/orca-external-browser`, puis retirez l'extension.
-- Dans tous les cas : `claude mcp remove orca-external-browser`.
+- Dans tous les cas : retirez `orca-external-browser` dans Orca (Réglages → MCP servers) et/ou lancez `claude mcp remove orca-external-browser`.
 
 ## Réglages (facultatif)
 

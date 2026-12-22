@@ -14,6 +14,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { execFileSync, spawn } = require('node:child_process');
 const cfgLib = require('../src/config');
+const { connectHelp } = require('./connect-help');
 
 const TASK_NAME = 'Orca External Browser';
 const RUN_VALUE = 'OrcaExternalBrowserBridge';
@@ -202,14 +203,13 @@ async function main() {
   if (tsIp) console.log(`  MCP (Tailscale) : http://${tsIp}:${cfg.mcpPort}/mcp`);
   console.log(`  Token MCP       : dans ${cfgFile} (clé "mcpToken")`);
   console.log(`  Extension       : ${extDir}`);
-  console.log('\nRelier Claude Code (et les agents Claude Code lancés par Orca) — commande à copier une fois :');
-  console.log(`  claude mcp add --scope user --transport http orca-external-browser http://127.0.0.1:${cfg.mcpPort}/mcp --header "Authorization: Bearer ${cfg.mcpToken}"`);
   console.log(`  browser_eval    : ${cfg.allowEval ? 'activé' : 'désactivé (--allow-eval pour l\'activer)'}`);
   console.log("\nPremière installation de l'extension (une fois par navigateur) :");
-  console.log('  Opera Neon    : opera://extensions → « Mode développeur » → « Charger l\'extension non empaquetée » → dossier ci-dessus.');
-  console.log('  Google Chrome : chrome://extensions → « Mode développeur » → « Charger l\'extension non empaquetée » → dossier ci-dessus.');
+  console.log('  Google Chrome : chrome://extensions → « Mode développeur » → « Charger l\'extension non empaquetée » → dossier « Extension » ci-dessus.');
+  console.log('  Opera         : opera://extensions → « Mode développeur » → « Charger l\'extension non empaquetée » → même dossier.');
   console.log("Mise à jour d'une extension déjà chargée : bouton « Recharger » de la carte Orca External Browser, ou");
   console.log(`  node "${path.join(installDir, 'scripts', 'reload-extension.js')}"`);
+  for (const line of connectHelp({ port: cfg.mcpPort, token: cfg.mcpToken })) console.log(line);
 }
 
 main().catch((e) => { console.error(`Échec : ${e.stack || e.message}`); process.exit(1); });
